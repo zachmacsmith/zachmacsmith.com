@@ -295,21 +295,22 @@
     line-height: 1.7;
   }
 
+  /* Each heading level is about 1.25x the next one down, with more space above the bigger ones,
+     so a new section is obvious. The lowest level is body size, set apart by italics. */
   .prose-custom h1,
   .prose-custom h2,
   .prose-custom h3,
   .prose-custom h4 {
     font-weight: 600;
-    line-height: 1.3;
-    margin-top: 2em;
-    margin-bottom: 0.6em;
+    line-height: 1.25;
     color: var(--text);
-    text-wrap: balance;
+    text-wrap: pretty; /* fill each line, but don't leave one word alone on the last */
   }
 
-  .prose-custom h1 { font-size: 1.6rem; }
-  .prose-custom h2 { font-size: 1.3rem; }
-  .prose-custom h3 { font-size: 1.1rem; }
+  .prose-custom h1 { font-size: 1.88rem; margin: 2.2em 0 0.55em; }
+  .prose-custom h2 { font-size: 1.53rem; margin: 1.9em 0 0.5em; }
+  .prose-custom h3 { font-size: 1.24rem; margin: 1.7em 0 0.45em; }
+  .prose-custom h4 { font-size: 1.0625rem; font-style: italic; margin: 1.6em 0 0.35em; }
 
   .prose-custom p { margin-bottom: 1.3em; }
 
@@ -338,6 +339,44 @@
     padding: 0.1em 0.35em;
     border-radius: 3px;
   }
+
+  /* Tables, booktabs style: heavy rules above and below, a thin one under the header, none between
+     rows. Wide tables scroll sideways in their own box; mostly-numeric columns are right-aligned. */
+  .prose-custom .table-wrap {
+    overflow-x: auto;
+    margin: 1.6em 0;
+  }
+  .prose-custom table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.86em;
+    line-height: 1.45;
+    border-top: 2px solid var(--text);
+    border-bottom: 2px solid var(--text);
+  }
+  .prose-custom th,
+  .prose-custom td {
+    padding: 6px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .prose-custom th:first-child,
+  .prose-custom td:first-child { padding-left: 2px; }
+  .prose-custom th:last-child,
+  .prose-custom td:last-child { padding-right: 2px; }
+  .prose-custom thead th {
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.02em;
+    border-bottom: 1px solid var(--text);
+    vertical-align: bottom;
+  }
+  .prose-custom tbody tr:first-child td { padding-top: 9px; }
+  .prose-custom tbody tr:last-child td { padding-bottom: 9px; }
+  .prose-custom :is(th, td).num { text-align: right; font-variant-numeric: tabular-nums; }
+  .prose-custom :is(th, td)[align="center"] { text-align: center; }
+  .prose-custom :is(th, td)[align="right"] { text-align: right; }
+  .prose-custom td p { margin: 0; }
 
   .prose-custom pre {
     background: var(--surface);
@@ -409,7 +448,115 @@
 
   .sidenote { display: none; }
 
-  @media (min-width: 1240px) {
+  /* ─── Contents column ─────────────────────────────────────────────────────
+     Essays and notes with 3+ headings get a contents list in the left margin on wide screens:
+     a thin rail with the current section marked, collapsing to short lines when not in use. */
+
+  /* Essays and notes read at 680px (about 75 characters a line); other pages stay at 620px. */
+  .col.essay { max-width: 720px; }
+
+  .toc-wrap { display: none; }
+  .prose-custom :is(h1, h2, h3, h4) { scroll-margin-top: 32px; }
+
+  @media (min-width: 1300px) {
+    .essay { position: relative; }
+    .toc-wrap {
+      display: block;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: calc(100% + 16px);
+      width: 210px;
+    }
+    /* The title stays put at the top; only the entries below it scroll (and collapse). */
+    .toc {
+      position: sticky;
+      top: 40px;
+      max-height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .toc-list {
+      position: relative;
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .toc a {
+      position: relative;
+      display: block;
+      max-height: 4em;
+      padding: 4px 0;
+      overflow: hidden;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease 0.1s, max-height 0.25s ease, padding 0.25s ease;
+    }
+    .toc a:hover { color: var(--text); }
+    @media (prefers-reduced-motion: reduce) { .toc a, .toc a::before { transition: none !important; } }
+    /* Each level down is indented one more step and a little smaller. */
+    .toc a.toc-l1 { font-size: 0.95em; }
+    .toc a.toc-l2, .toc a.toc-l3 { font-size: 0.9em; }
+
+
+    /* The essay's title sits above the rail, bold, and goes back to the top. */
+    .toc a.toc-title {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      max-height: 6em;
+      padding: 0 0 10px;
+      margin-left: 0;
+      border-left: 0;
+    }
+    .toc a.toc-title:hover { color: var(--accent); }
+
+    .toc-rail .toc-list { border-left: 1px solid var(--border); }
+    .toc-rail a { padding-left: 14px; margin-left: -1px; border-left: 2px solid transparent; }
+    .toc-rail a.toc-l1 { padding-left: 26px; }
+    .toc-rail a.toc-l2 { padding-left: 38px; }
+    .toc-rail a.toc-l3 { padding-left: 50px; }
+    .toc-rail a.on { color: var(--accent); border-left-color: var(--accent); }
+
+    /* Collapsed: the text fades, the rows close up and each entry becomes a short line from the left
+       edge: longest for main sections, shorter for each level down. The current one is darker. */
+    .toc a::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 0;
+      height: 2px;
+      border-radius: 1px;
+      background: color-mix(in srgb, var(--muted) 45%, var(--bg));
+      opacity: 0;
+      transition: width 0.25s ease, opacity 0.15s ease;
+    }
+    .toc-rail a::before { left: 14px; }
+    .toc.collapsed a[class] {
+      max-height: 8px;
+      padding-top: 0;
+      padding-bottom: 0;
+      color: transparent;
+      transition: color 0.1s ease, max-height 0.25s ease 0.05s, padding 0.25s ease 0.05s;
+    }
+    .toc.collapsed a::before { width: 26px; opacity: 1; transition: width 0.25s ease 0.05s, opacity 0.15s ease 0.05s; }
+    .toc.collapsed a.toc-l1::before { width: 18px; }
+    .toc.collapsed a.toc-l2::before { width: 12px; }
+    .toc.collapsed a.toc-l3::before { width: 8px; }
+    .toc.collapsed a.on::before { background: var(--text); }
+    /* The title never collapses. */
+    .toc a.toc-title { flex: none; }
+    .toc a.toc-title::before { display: none; }
+    .toc.collapsed a.toc-title[class] { max-height: 6em; padding: 0 0 10px; color: var(--text); }
+    .toc-rail.collapsed a.on::before { background: var(--accent); }
+    .toc-rail.collapsed a.on { border-left-color: transparent; }
+  }
+
+  @media (min-width: 1300px) {
     .has-sidenotes .sidenote {
       display: block;
       float: right;

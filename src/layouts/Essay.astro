@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import { copy } from '../data/copy';
+import Contents from '../components/Contents.astro';
 
 interface Props {
   title: string;
@@ -11,9 +12,10 @@ interface Props {
   updated?: Date;
   status?: string;
   preview?: boolean;
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
-const { title, date, description, tags = [], readTime, updated, status, preview } = Astro.props;
+const { title, date, description, tags = [], readTime, updated, status, preview, headings = [] } = Astro.props;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   timeZone: 'UTC',
@@ -30,7 +32,8 @@ const meta = [
 ---
 
 <Base title={`${title} — ${copy.siteName}`} description={description}>
-  <article class="col">
+  <article class="col essay">
+    <Contents title={title} headings={headings} />
     {preview && (
       <p class="preview-banner">Preview: this isn't on the live site. It's marked <code>publish: preview</code> in Obsidian.</p>
     )}
@@ -99,7 +102,8 @@ const meta = [
     const refs = body.querySelectorAll<HTMLAnchorElement>('a[data-footnote-ref]');
     refs.forEach((ref) => {
       if (ref.closest('.footnotes, .sidenote')) return;
-      place(ref, ref.closest('sup') ?? ref);
+      // A note can't float out of a table cell, so footnotes in tables get their note after the table.
+      place(ref, ref.closest('.table-wrap') ?? ref.closest('table') ?? ref.closest('sup') ?? ref);
     });
     if (done.size > 0) body.classList.add('has-sidenotes');
   }

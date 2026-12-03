@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import { copy } from '../data/copy';
+import Contents from '../components/Contents.astro';
 
 interface Props {
   title: string;
@@ -10,9 +11,10 @@ interface Props {
   updated?: Date;
   status?: string;
   preview?: boolean;
+  headings?: { depth: number; slug: string; text: string }[];
 }
 
-const { title, date, tags = [], description, updated, status, preview } = Astro.props;
+const { title, date, tags = [], description, updated, status, preview, headings = [] } = Astro.props;
 
 const formattedDate = date.toLocaleDateString('en-US', {
   timeZone: 'UTC',
@@ -23,7 +25,8 @@ const formattedDate = date.toLocaleDateString('en-US', {
 ---
 
 <Base title={`${title} — ${copy.siteName}`} description={description}>
-  <article class="col">
+  <article class="col essay">
+    <Contents title={title} headings={headings} />
     {preview && (
       <p class="preview-banner">Preview: this isn't on the live site. It's marked <code>publish: preview</code> in Obsidian.</p>
     )}

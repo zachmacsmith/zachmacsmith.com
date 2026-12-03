@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await note.render();
+const { Content, headings } = await note.render();
 ---
 
 <Note
@@ -22,6 +22,7 @@ const { Content } = await note.render();
   updated={note.data.updated}
   status={note.data.status}
   preview={note.data.preview}
+  headings={headings}
 >
   <Content />
 </Note>

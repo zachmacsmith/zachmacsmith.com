@@ -334,10 +334,25 @@ function convert(page, ctx) {
   // Leave code untouched: transform only the text between fenced blocks and inline code.
   const out = body
     .split(/(^```[\s\S]*?^```[ \t]*$|^~~~[\s\S]*?^~~~[ \t]*$)/m)
-    .map((chunk, i) => (i % 2 ? chunk : chunk.split(/(`[^`\n]+`)/).map((c, j) => (j % 2 ? c : transform(c))).join('')))
+    .map((chunk, i) => (i % 2 ? chunk : endTables(chunk).split(/(`[^`\n]+`)/).map((c, j) => (j % 2 ? c : transform(c))).join('')))
     .join('');
 
   return { body: out, images };
+}
+
+/**
+ * In Markdown a table only ends at a blank line, so text written straight under a table becomes an
+ * extra row. Obsidian is more forgiving, so add the blank line it implies.
+ */
+function endTables(text) {
+  const lines = text.split('\n');
+  const out = [];
+  lines.forEach((line, i) => {
+    out.push(line);
+    const next = lines[i + 1];
+    if (/^\s*\|/.test(line) && next !== undefined && next.trim() !== '' && !/^\s*\|/.test(next)) out.push('');
+  });
+  return out.join('\n');
 }
 
 function renderPage(page, body, preview = false) {
@@ -926,7 +941,12 @@ function waitForPreview(timeoutMs) {
 }
 
 async function previewStart() {
-  const running = runningPreview();
+  let running = runningPreview();
+  // The server rebuilds pages with the code it started with, so restart it if this script has changed since.
+  if (running && fs.statSync(fileURLToPath(import.meta.url)).mtimeMs > Date.parse(running.startedAt)) {
+    await previewStop();
+    running = null;
+  }
   preparePreviewCode();
   const result = buildPreview();
 

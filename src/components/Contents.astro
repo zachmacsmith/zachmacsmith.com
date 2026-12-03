@@ -1,0 +1,88 @@
+---
+// Contents column for essays and notes: every heading from the main level down, each level indented
+// a step further. Shown on wide screens only, and only when there are at least three entries.
+interface Props {
+  title: string;
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { title, headings } = Astro.props;
+
+// The main level is the highest one used more than once, so a lone heading repeating the title
+// doesn't count. The hidden "Footnotes" heading is left out.
+const sections = headings.filter((h) => h.slug !== 'footnote-label');
+const depths = [...new Set(sections.map((h) => h.depth))].sort((a, b) => a - b);
+const topDepth = depths.find((d) => sections.filter((h) => h.depth === d).length > 1) ?? depths[0] ?? 1;
+const contents = sections.filter((h) => h.depth >= topDepth);
+---
+
+{contents.length >= 3 && (
+  <aside class="toc-wrap">
+    <nav class="toc toc-rail" id="toc" aria-label="Contents">
+      <a href="#top" class="toc-title">{title}</a>
+      <div class="toc-list">
+        {contents.map((h) => (
+          <a href={`#${h.slug}`} class={`toc-l${Math.min(h.depth - topDepth, 3)}`} data-slug={h.slug}>{h.text}</a>
+        ))}
+      </div>
+    </nav>
+  </aside>
+)}
+
+<script>
+  // Mark the section being read.
+  const toc = document.getElementById('toc');
+  if (toc) {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('.toc-list a')];
+    toc.querySelector('.toc-title')?.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0 }); history.replaceState(null, '', location.pathname + location.search); });
+    const heads = links.map((a) => document.getElementById(a.dataset.slug ?? '')).filter((h): h is HTMLElement => Boolean(h));
+    let ticking = false;
+    let current = -1;
+    const isOpen = () => !toc.classList.contains('collapsed');
+
+    // The entries scroll under the title (when longer than the screen); keep the current one near the middle.
+    const list = toc.querySelector<HTMLElement>('.toc-list')!;
+    const centerCurrent = (behavior: ScrollBehavior) => {
+      const a = links[current];
+      if (!a) return;
+      list.scrollTo({ top: a.offsetTop - (list.clientHeight - a.offsetHeight) / 2, behavior });
+    };
+
+    const update = () => {
+      ticking = false;
+      let next = -1;
+      heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= 120) next = i; });
+      if (next === current) return;
+      current = next;
+      links.forEach((a, i) => a.classList.toggle('on', i === current));
+      if (isOpen()) centerCurrent('smooth');
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+    centerCurrent('auto');
+
+    // Collapse to short lines as soon as the mouse leaves the left margin; open again when it comes
+    // back (or the outline gets keyboard focus). On load it stays open for a moment so readers see it.
+    const text = document.querySelector('.prose-custom');
+    let timer = 0;
+    const setOpen = (open: boolean) => {
+      clearTimeout(timer);
+      timer = 0;
+      const opening = open && !isOpen();
+      toc.classList.toggle('collapsed', !open);
+      if (!opening) return;
+      // Keep the current entry centred while the rows grow, so the list opens out around it.
+      const start = performance.now();
+      const follow = () => { centerCurrent('auto'); if (performance.now() - start < 350) requestAnimationFrame(follow); };
+      requestAnimationFrame(follow);
+    };
+    const inMargin = (x: number) => x < (text?.getBoundingClientRect().left ?? 0) - 8;
+    let mouseX: number | null = null; // null until the mouse moves, or after it leaves the window
+    addEventListener('mousemove', (e) => { mouseX = e.clientX; setOpen(inMargin(e.clientX)); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => { mouseX = null; setOpen(false); });
+    toc.addEventListener('focusin', () => setOpen(true));
+    // Clicking an entry jumps to its section and moves focus away; stay open while the mouse is still in the margin.
+    toc.addEventListener('focusout', () => { if (mouseX === null || !inMargin(mouseX)) setOpen(false); });
+    timer = window.setTimeout(() => setOpen(false), 1500);
+  }
+</script>

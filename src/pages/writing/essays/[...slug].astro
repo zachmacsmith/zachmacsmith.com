@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 
 const { essay } = Astro.props;
-const { Content } = await essay.render();
+const { Content, headings } = await essay.render();
 
 function estimateReadTime(body: string): number {
   const words = body.trim().split(/\s+/).length;
@@ -28,6 +28,7 @@ function estimateReadTime(body: string): number {
   status={essay.data.status}
   preview={essay.data.preview}
   readTime={estimateReadTime(essay.body)}
+  headings={headings}
 >
   <Content />
 </Essay>
