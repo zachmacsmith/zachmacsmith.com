@@ -1,13 +1,47 @@
 [
   {
-    "title": "Cybertron",
-    "slug": "charter",
-    "description": "Small worlds for societies of LLM agents, who trade, scheme and govern themselves through laws written as code.",
+    "title": "Cybertron 2",
+    "slug": "cybertron-2",
+    "description": "Rebuilding AI societies from the bottom up, from needs and households, with more decisions left to the models.",
     "status": "active",
     "year": "2026",
     "summary": [
-      "Cybertron builds small worlds for societies of Claude agents and lets them run. Agents of mixed capability harvest resources, trade, message each other in public and in private, and govern themselves through laws written as executable code: money, taxes, courts and property exist only if the agents legislate them. Every agent has private goals, and every word, vote and private thought is kept, which makes it a testbed for watching AI swarms the way a social scientist would watch a town: who gains power, who deceives, which institutions emerge, and whether anyone can tell from the outside.",
-      "Cybertron 1 is complete. Its 183 runs are open on the <a href=\"https://cybertron.zachmacsmith.com\" target=\"_blank\" rel=\"noopener noreferrer\">Cybertron 1 website</a>, where each run is drawn as its own village and can be replayed day by day: the chronicle, the laws as they were written, the letters, and every agent's private diary. Cybertron 2, now in progress, puts the agents in space: the world becomes a map of places, and each agent acts and sees only where it stands."
+      "Cybertron 2 rebuilds AI societies from the bottom up: agents are given rich needs and a proper world to inhabit. Every agent exists at a place, needs a steady supply of food and shelter, and can sense, act in and be affected by its surroundings, but it sees only where it stands and must travel to learn more. Needs create motivation without telling agents what to want, and turn resources into real leverage: prime farming land, a keen observation or a sought-after skill can all be traded, gatekept or fought over. Societies start from households and build up. In some runs, finding partners created its own marriage market of gift-giving, with some parents arranging marriages while their children were still young.",
+      "Its main direction is SocietyEval, a benchmark for long-horizon, multi-agent capabilities, scored by population growth over long horizons. Even preliminary runs where one model plays every agent clearly separate models, and the differences trace back to real decisions: when to reap, how much fish to preserve, whether to carry food to a neighbouring village for the winter. Households led by Opus with Haiku members kept most of the all-Opus outcome at about a quarter of the cost."
+    ],
+    "recognition": [],
+    "image": "/images/projects/cybertron2-cover.png",
+    "imageAlt": "A patchwork of top-down maps from ten Cybertron 2 worlds: farmland, forests, rivers and small villages",
+    "starred": false,
+    "tags": [
+      "Python",
+      "LLM agents",
+      "Multi-agent",
+      "Benchmarks"
+    ],
+    "github": "https://github.com/zachmacsmith/Cybertron2",
+    "blog": "/writing/essays/ai-societies",
+    "link": "https://cybertron2.zachmacsmith.com",
+    "extraLinks": [
+      {
+        "label": "runs",
+        "href": "https://cybertron2.zachmacsmith.com"
+      },
+      {
+        "label": "data",
+        "href": "https://huggingface.co/datasets/zachmacsmith/cybertron2-runs"
+      }
+    ]
+  },
+  {
+    "title": "Cybertron",
+    "slug": "charter",
+    "description": "Simulated societies of Claude agents with different goals and different sources of leverage to achieve them.",
+    "status": "complete",
+    "year": "2026",
+    "summary": [
+      "Cybertron was built on a core premise: a large portion of the complex and interesting behaviour in human society arises from actors with different goals who cannot easily achieve what they want alone. Each agent starts with a private goal and a role that determines what it can do. Workers harvest resources, legislators pass laws written as Python code that change how the world itself works, the media decide what gets published, scientists hold archives on the world's true workings, and board members can veto laws. Any moment of a run can be forked and replayed, unchanged or with an intervention, to see how the trajectory diverges.",
+      "On a single $100 BlueDot grant, I ran 60 societies of 7 to 36 agents (up to 56 with births) over about two and a half weeks. Agents gamed the wording of their goals, and turned to deception or harm when it served a goal, but rarely otherwise. Cybertron 1 is finished: its code, nearly all runs and a run viewer are public, where each run can be replayed day by day. Its main lessons, that assigned goals made behaviour hard to interpret and the world shallow, led to Cybertron 2."
     ],
     "recognition": [],
     "image": "/images/projects/cybertron-cover.png",
@@ -19,11 +53,16 @@
       "Multi-agent"
     ],
     "github": "https://github.com/zachmacsmith/cybertron",
+    "blog": "/writing/essays/ai-societies",
     "link": "https://cybertron.zachmacsmith.com",
     "extraLinks": [
       {
         "label": "website",
         "href": "https://cybertron.zachmacsmith.com"
+      },
+      {
+        "label": "data",
+        "href": "https://huggingface.co/datasets/zachmacsmith/charter-runs"
       }
     ]
   },

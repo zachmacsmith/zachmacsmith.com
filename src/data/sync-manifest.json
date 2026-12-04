@@ -1,8 +1,13 @@
 {
+  "projects/cybertron-2": {
+    "title": "Cybertron 2",
+    "url": "/projects#cybertron-2",
+    "hash": "00f2288be1ae0c9196db471eec419667e7b2cfce5281f8173ca66aed85a4aaf6"
+  },
   "projects/charter": {
     "title": "Cybertron",
     "url": "/projects#charter",
-    "hash": "434cb30b220a73f263b53ff9a34e48b48fa93e0c833f1cf73e13831f098f7e22"
+    "hash": "22b2ada755a937735d27ba4489e89f604a992f0b141884492fdb42b7bc71def8"
   },
   "projects/qkd-cubesat": {
     "title": "QKD Cubesat",
@@ -37,7 +42,7 @@
   "site/Home": {
     "title": "Home",
     "url": "/",
-    "hash": "478cfce34ccfebfd5455c9aa003a47aec55d7e7f50cf335e271229e5a32e04d0"
+    "hash": "9b4d4c611b1e59caf807b5c349ce9b173f60167ca37ef42a650789b7bdfc099e"
   },
   "site/Projects": {
     "title": "Projects",
