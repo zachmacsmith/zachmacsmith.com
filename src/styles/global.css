@@ -483,7 +483,11 @@
       flex: 0 1 auto;
       min-height: 0;
       overflow-y: auto;
+      /* Still scrolls (wheel, trackpad, auto-centring) but without a visible bar,
+         which jumped around as the outline collapsed. */
+      scrollbar-width: none;
     }
+    .toc-list::-webkit-scrollbar { display: none; }
     .toc a {
       position: relative;
       display: block;
